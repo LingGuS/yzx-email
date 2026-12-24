@@ -246,7 +246,7 @@ class ImapMailbox:
                 for rec in self._headers(m, uids[i:i + 100]):
                     hay = f"{rec['subject']} {rec['from']}".lower()
                     if (not query or query.lower() in hay) and (
-                            not from_ or not from_.isascii() or from_.lower() in rec["from"].lower()):
+                            not from_ or from_.lower() in rec["from"].lower()):
                         hits.append(rec)
                 if len(hits) >= limit:
                     break
@@ -365,15 +365,20 @@ class FixtureMailbox:
 
     def verify_sent(self, message_id: str, dedup_key: str = "", since_days: int = 30) -> dict:
         outbox = rt_path(get_settings().outbox_dir)
-        needle = f"X-Email-Agent-Dedup-Key: {dedup_key}".encode() if dedup_key else b""
-        count = 0
+        count, matched_by = 0, None
         if outbox.exists():
             for p in outbox.glob("*.eml"):
-                raw = p.read_bytes()
-                if (needle and needle in raw) or (message_id and message_id.encode() in raw):
+                msg = email.message_from_bytes(p.read_bytes(), policy=policy.default)
+                key_hdr = str(msg.get("X-Email-Agent-Dedup-Key") or "").strip()
+                mid_hdr = str(msg.get("Message-ID") or "").strip()
+                if dedup_key and key_hdr == dedup_key:
                     count += 1
+                    matched_by = "dedup-key-header"
+                elif message_id and mid_hdr == message_id:
+                    count += 1
+                    matched_by = matched_by or "message-id"
         return {"found": count > 0, "folder": "outbox", "count": count,
-                "matched_by": "dedup-key-header" if count else None}
+                "matched_by": matched_by}
 
 
 def _mailbox():

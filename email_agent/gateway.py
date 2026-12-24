@@ -325,6 +325,8 @@ def execute(ctx: GatewayContext, name: str, raw_args) -> ToolResult:
             retry = spec.side_effect == "read" and attempts <= spec.max_retries
             security.audit("tool_retry", tool=name, attempt=attempts, error=str(e), will_retry=retry)
             if not retry:
+                latency = int((time.perf_counter() - t0) * 1000)
+                metrics.record_tool(thread, name, latency, False)
                 if spec.side_effect == "write":
                     store.ledger_finish(key, "failed", {"error": str(e)}, thread, name)
                     return ToolResult("error", layer=EXEC, message=f"写操作不自动重试：{e}")
@@ -332,14 +334,22 @@ def execute(ctx: GatewayContext, name: str, raw_args) -> ToolResult:
                                   attempts=attempts)
             time.sleep(0.2 * attempts)
         except ToolBusinessError as e:
+            latency = int((time.perf_counter() - t0) * 1000)
+            metrics.record_tool(thread, name, latency, False)
             security.audit("tool_call", tool=name, status="business_error", attempt=attempts, error=str(e))
+            if spec.side_effect == "write":
+                store.ledger_finish(key, "failed", {"error": str(e)}, thread, name)
             return ToolResult("error", layer=PARAM, message=str(e), key=key, attempts=attempts)
         except ToolError as e:
+            latency = int((time.perf_counter() - t0) * 1000)
+            metrics.record_tool(thread, name, latency, False)
             security.audit("tool_call", tool=name, status="exec_error", attempt=attempts, error=str(e))
             if spec.side_effect == "write":
                 store.ledger_finish(key, "failed", {"error": str(e)}, thread, name)
             return ToolResult("error", layer=EXEC, message=f"工具执行失败：{e}", key=key, attempts=attempts)
         except Exception as e:  # 未预料的异常也不能静默
+            latency = int((time.perf_counter() - t0) * 1000)
+            metrics.record_tool(thread, name, latency, False)
             security.audit("tool_call", tool=name, status="exec_error", attempt=attempts,
                            error=f"{type(e).__name__}: {e}")
             if spec.side_effect == "write":

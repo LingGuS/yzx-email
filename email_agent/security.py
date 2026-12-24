@@ -86,7 +86,13 @@ def session_scopes(request: dict | None) -> frozenset[str]:
 
 
 def allowed_roots() -> list[Path]:
-    return [abs_path(d).resolve() for d in get_settings().allowed_read_dir_list]
+    s = get_settings()
+    roots = [abs_path(d).resolve() for d in s.allowed_read_dir_list]
+    if s.workdir:
+        rt_up = rt_path(s.uploads_dir).resolve()
+        if rt_up not in roots:
+            roots.append(rt_up)
+    return roots
 
 
 def resolve_allowed(path: str) -> Path | None:

@@ -97,15 +97,19 @@ def pending_send_params(snap) -> dict:
     return gateway.send_args_for((snap.values or {}).get("draft") or {})
 
 
+SEND_GATES = ("send", "send_approval")
+
+
 def _record_decision(thread_id: str, gate: str, decision: dict, snap) -> None:
     """人做了决定：先记账（审批表 + 审计），流程稍后带着这个决定恢复。"""
     rt = get_runtime()
     security.bind_thread(thread_id)  # 这条审计必须挂在对应线程上，回放里才看得到"人工决定"
-    key = gateway.send_key_for(thread_id, snap.values.get("draft") or {}) if gate == "send" else None
-    params = pending_send_params(snap) if gate == "send" else None
-    rt.store.approval_record(thread_id, gate, decision.get("action", ""), decision.get("comment", ""),
-                             dedup_key=key, params=params)
-    security.audit("approval_decided", gate=gate, decision=decision.get("action"),
+    is_send = gate in SEND_GATES
+    key = gateway.send_key_for(thread_id, snap.values.get("draft") or {}) if is_send else None
+    params = pending_send_params(snap) if is_send else None
+    rt.store.approval_record(thread_id, "send" if is_send else gate, decision.get("action", ""),
+                             decision.get("comment", ""), dedup_key=key, params=params)
+    security.audit("approval_decided", gate="send" if is_send else gate, decision=decision.get("action"),
                    comment=decision.get("comment", ""), key=key)
 
 
@@ -155,7 +159,8 @@ def replay(thread_id: str) -> dict:
 
 def cost(thread_id: str | None = None) -> dict:
     if thread_id:
-        return {"threads": {thread_id: metrics.thread_summary(thread_id)}}
+        recs = list(metrics.iter_records(thread_id))
+        return {"threads": {thread_id: metrics.summarize(recs)} if recs else {}}
     out = {}
     for t in metrics.all_threads():
         out[t] = metrics.thread_summary(t)

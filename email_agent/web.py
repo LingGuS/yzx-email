@@ -26,7 +26,11 @@ from email_agent.config import get_settings, rt_path
 
 logger = logging.getLogger(__name__)
 STATIC = Path(__file__).parent / "static"
-ALLOWED_DECISIONS = {"draft_review": {"send", "revise", "abort"}, "send": {"approve", "reject", "abort"}}
+ALLOWED_DECISIONS = {
+    "draft_review": {"send", "revise", "abort"},
+    "send": {"approve", "reject", "abort"},
+    "send_approval": {"approve", "reject", "abort"},
+}
 
 
 class Jobs:
@@ -42,10 +46,12 @@ class Jobs:
         with self._lock:
             return thread in self.busy
 
-    def submit(self, thread: str, payload) -> bool:
+    def submit(self, thread: str, payload, before_submit=None) -> bool:
         with self._lock:
             if thread in self.busy:
                 return False
+            if before_submit is not None:
+                before_submit()
             self.busy.add(thread)
             self.errors.pop(thread, None)
         self.pool.submit(self._run, thread, payload)
@@ -136,9 +142,12 @@ def create_app() -> FastAPI:
         if body.action not in ALLOWED_DECISIONS.get(gate, set()):
             raise HTTPException(400, f"闸门「{gate}」不接受操作 {body.action}")
         decision = {"action": body.action, "comment": body.comment}
-        # 与命令行完全相同：先把人的决定记账（网关会查），再带着决定恢复
-        flow._record_decision(thread, gate, decision, info["snap"])
-        if not jobs.submit(thread, Command(resume=decision)):
+        # 先确认线程空闲再记账并恢复，避免并发双击写入多余审批记录
+        if not jobs.submit(
+            thread,
+            Command(resume=decision),
+            before_submit=lambda: flow._record_decision(thread, gate, decision, info["snap"]),
+        ):
             raise HTTPException(409, "线程正在运行")
         return {"ok": True}
 

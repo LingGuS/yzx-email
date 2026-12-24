@@ -5,6 +5,7 @@
 """
 
 import json
+import os
 import re
 import unicodedata
 from pathlib import Path
@@ -14,7 +15,7 @@ from langgraph.graph import END
 from langgraph.types import interrupt
 
 from email_agent import agents, gateway, security, storage, tools_mail
-from email_agent.config import get_settings, rt_path
+from email_agent.config import abs_path, get_settings, rt_path
 from email_agent.errors import EXEC, RESULT, SEMANTIC, BudgetExceeded, LLMError
 from email_agent.gateway import GatewayContext, ToolResult
 from email_agent.llm import extract_json
@@ -107,7 +108,10 @@ def _decision(raw) -> tuple[str, str]:
 def _validate_request(req: dict) -> list[str]:
     s = get_settings()
     problems: list[str] = []
-    if req.get("intent", "draft") == "draft":
+    intent = req.get("intent", "draft")
+    if intent not in ("draft", "digest"):
+        return [f"不支持的意图类型：{intent}（仅支持 draft / digest）"]
+    if intent == "draft":
         text = (req.get("text") or "").strip()
         if not text:
             problems.append("请求内容为空")
@@ -132,10 +136,18 @@ def _validate_request(req: dict) -> list[str]:
         if hit:
             problems.append(f"请求触发安全规则（命中「{hit}」）：不做群发、不代发可疑内容")
     else:
-        if not 1 <= int(req.get("days", 7)) <= 90:
-            problems.append("days 必须在 1 到 90 之间")
-        if not 1 <= int(req.get("limit", 20)) <= 50:
-            problems.append("limit 必须在 1 到 50 之间")
+        for field, default, lo, hi in (("days", 7, 1, 90), ("limit", 20, 1, 50)):
+            raw = req.get(field, default)
+            if isinstance(raw, bool) or raw is None:
+                problems.append(f"{field} 必须是 {lo} 到 {hi} 之间的整数")
+                continue
+            try:
+                val = int(raw)
+            except (TypeError, ValueError):
+                problems.append(f"{field} 必须是 {lo} 到 {hi} 之间的整数")
+                continue
+            if not lo <= val <= hi:
+                problems.append(f"{field} 必须在 {lo} 到 {hi} 之间")
     return problems
 
 
@@ -242,7 +254,18 @@ def _normalize_brief(brief: dict, req: dict) -> dict:
         b["clarification"] = "没有指定收件人，材料里虽有候选地址但未经确认。请告诉我要发给谁。"
     b["recipient"] = {"to": to, "confidence": rec.get("confidence") or ("explicit" if to else "missing")}
     b["must_include"] = [str(x).strip() for x in (b.get("must_include") or []) if str(x).strip()]
-    b["attachments"] = [str(a) for a in (b.get("attachments") or [])]
+    # 附件代码层护栏：只能来自用户请求显式指定的 attach 清单，防止材料提示词注入带出未授权文件
+    allowed_req_att = {os.path.normcase(str(abs_path(a).resolve())) for a in (req.get("attach") or [])}
+    kept_att, dropped_att = [], []
+    for a in b.get("attachments") or []:
+        sa = str(a)
+        if os.path.normcase(str(abs_path(sa).resolve())) in allowed_req_att:
+            kept_att.append(sa)
+        else:
+            dropped_att.append(sa)
+    if dropped_att:
+        security.audit("attachments_dropped", files=dropped_att, reason="不在用户指定的附件清单（attach）里")
+    b["attachments"] = kept_att
     b.setdefault("facts", [])
     b.setdefault("missing_info", [])
     b.setdefault("subject", "")
@@ -345,13 +368,16 @@ def route_after_summarize(state: AgentState) -> str:
 def _finalize_draft(thread_id: str, state: AgentState, draft: dict, brief: dict, feedback: dict,
                     refs: list[dict]) -> dict:
     req = state.get("request") or {}
-    allowed_att = [str(Path(a).resolve()) for a in (brief.get("attachments") or [])]
+    req_att = {os.path.normcase(str(abs_path(a).resolve())) for a in (req.get("attach") or [])}
+    brief_att = {os.path.normcase(str(abs_path(a).resolve())) for a in (brief.get("attachments") or [])}
+    allowed_att = brief_att & req_att
     dropped = []
     kept = []
     for a in draft.get("attachments") or []:
-        (kept if str(Path(a).resolve()) in allowed_att else dropped).append(str(a))
+        sa = str(a)
+        (kept if os.path.normcase(str(abs_path(sa).resolve())) in allowed_att else dropped).append(sa)
     if dropped:
-        security.audit("attachments_dropped", files=dropped, reason="不在 Brief 的附件清单里")
+        security.audit("attachments_dropped", files=dropped, reason="不在 Brief 与用户指定的附件清单里")
     to = (req.get("to") or (brief.get("recipient") or {}).get("to") or draft.get("to") or "").strip()
     version = int(state.get("rounds") or 0) + 1
     args = {"to": to, "subject": (draft.get("subject") or brief.get("subject") or "").strip(),
@@ -429,27 +455,34 @@ def review(state: AgentState, config: RunnableConfig) -> dict:
         # 整条命中或原子很少时要求全覆盖；原子多时允许两成以内的措辞差异
         if total and (hit < total if total <= 2 else hit / total < 0.8):
             issues.append(f"要点覆盖不足（{hit}/{total}）：{p}")
+    if not (draft.get("subject") or "").strip():
+        issues.append("邮件主题为空")
     if not 30 <= len(body) <= 3000:
         issues.append(f"正文长度异常（{len(body)} 字，应在 30 到 3000 字之间）")
     if PLACEHOLDER_RE.search(body):
         issues.append("正文里留有占位符（【】/ TODO / 变量名）")
-    if not tools_mail.EMAIL_RE.match(draft.get("to") or ""):
+    recips = tools_mail.split_recipients(draft.get("to") or "")
+    if not recips or any(not tools_mail.EMAIL_RE.match(r) for r in recips):
         issues.append("收件人格式不合法")
-    read_paths = {m.get("path") for m in (state.get("materials") or []) if m.get("kind") == "file"}
+    elif len(recips) > get_settings().max_recipients:
+        issues.append(f"收件人过多（{len(recips)} 个，上限 {get_settings().max_recipients}）")
+    read_paths = {os.path.normcase(str(m.get("path"))) for m in (state.get("materials") or []) if m.get("kind") == "file" and m.get("path")}
     unread = [f for f in (req.get("files") or [])
-              if str((security.resolve_allowed(f) or Path(f))) not in read_paths]
+              if os.path.normcase(str(security.resolve_allowed(f) or abs_path(f).resolve())) not in read_paths]
     if unread:
         kind, issues = "materials", [f"未读取用户附带的文件：{', '.join(unread)}"]
     security.audit("review", passed=not issues, kind=kind if issues else None,
                    issues=issues, rounds=state.get("rounds"))
+    prev_comment = (state.get("feedback") or {}).get("comment", "")
     if not issues:
         # 通过：清掉待办标记，但保留人工意见，便于追溯这一版是按什么意见改的
         return {"feedback": {"pending": False, "redo_brief": False, "source": "review",
-                             "comment": (state.get("feedback") or {}).get("comment", ""), "issues": []}}
+                             "comment": prev_comment, "issues": []}}
     if int(state.get("rounds") or 0) >= get_settings().max_rounds:
         return _failed(SEMANTIC, f"超过编写轮数上限仍未通过审校：{'；'.join(issues)}")
+    # 审校未过退回重写时保留已有的人工意见，防止下一轮编写丢失用户要求
     return {"feedback": {"pending": True, "redo_brief": kind == "materials", "source": "review",
-                         "comment": "", "issues": issues}}
+                         "comment": prev_comment, "issues": issues}}
 
 
 def route_after_review(reader: str, writer: str):
@@ -498,6 +531,8 @@ def send(state: AgentState, config: RunnableConfig) -> dict:
     tools_mail.crash_now("crash_before_send")
     args = gateway.send_args_for(state.get("draft") or {})
     action, comment = _decision(interrupt({"gate": "send_approval", "thread_id": thread, "params": args}))
+    if action == "abort":
+        return {"receipt": {"status": "aborted", "reason": comment or "人工放弃"}}
     if action != "approve":
         return {"feedback": {"source": "human", "pending": True, "redo_brief": False,
                              "comment": comment or "发送被驳回", "issues": []},

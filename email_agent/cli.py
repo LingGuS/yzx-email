@@ -85,7 +85,7 @@ def _interactive_decide(gate: str, payload, snap) -> dict | None:
             return {"action": "revise", "comment": ans[1:].strip(" ：:") or "请修改"}
         print("未识别的选择，线程保持暂停；稍后用 resume 继续。")
         return None
-    if gate == "send":
+    if gate in ("send", "send_approval"):
         _print_send_params(app.pending_send_params(snap))
         print("\n[发送确认] 调用发送工具前需要再次同意：yes = 发送；其他内容 = 驳回意见（退回重写）；abort = 放弃")
         ans = _ask("你的选择：")
@@ -115,7 +115,7 @@ def _print_result(thread: str, result: dict) -> None:
         print(f"轨迹回放：python main.py replay {thread}")
     else:
         _hr(f"已暂停：等待人工处理（闸门 {result['gate']}）")
-        if result["gate"] == "send":
+        if result["gate"] in ("send", "send_approval"):
             _print_send_params(app.pending_send_params(result["snap"]))
         elif result["gate"] == "draft_review":
             _print_draft(result["snap"].values.get("draft") or {})
@@ -149,7 +149,7 @@ def cmd_digest(args) -> None:
     print(f"线程：{thread}")
     result = app.run_thread(thread, initial={"request": req}, decide=_make_decide(args))
     _print_result(thread, result)
-    out = (result["snap"].values.get("receipt") or {}).get("output")
+    out = ((result.get("snap") or {}) and (result["snap"].values.get("receipt") or {}).get("output")) or ""
     if out and Path(out).exists():
         print("─" * 48)
         print(Path(out).read_text(encoding="utf-8"))
@@ -169,7 +169,7 @@ def _action_from_flags(args, gate: str | None) -> dict | None:
         if c is not None:  # 在草稿审核处"驳回"就是"修改"
             return {"action": "revise", "comment": c}
         return None
-    if gate == "send":
+    if gate in ("send", "send_approval"):
         if args.approve or args.send:
             return {"action": "approve"}
         if args.abort:
@@ -197,12 +197,12 @@ def cmd_resume(args) -> None:
             _print_send_params(app.pending_send_params(info["snap"]))
             print("用 --approve / --reject \"意见\" / --abort 给出决定。")
         return
-    since = time.time()
+    before_count = sum(1 for _ in metrics.iter_records(args.thread))
     if action is not None:
         app._record_decision(args.thread, gate, action, info["snap"])
     payload = Command(resume=action) if action is not None else None
     result = app.run_thread(args.thread, initial=payload, decide=_make_decide(args))
-    delta = metrics.thread_summary(args.thread, since)
+    delta = metrics.summarize(list(metrics.iter_records(args.thread))[before_count:])
     print(f"\n[恢复] 本次进程新增：LLM 调用 {delta['llm_calls']} 次，工具调用 {delta['tool_call_total']} 次"
           f"（其中缓存命中 {delta['tool_cached']} 次），token {delta['total_tokens']}")
     _print_result(args.thread, result)
@@ -225,7 +225,7 @@ def cmd_status(args) -> None:
     if info["gate"] == "draft_review":
         _print_draft(values.get("draft") or {})
         print("状态：等待草稿审核（发送 / 修改 / 放弃）")
-    elif info["gate"] == "send":
+    elif info["gate"] in ("send", "send_approval"):
         _print_send_params(app.pending_send_params(snap))
         print("状态：等待发送确认")
     print("\n状态字段：")
@@ -242,6 +242,9 @@ def _state_fields():
 
 def cmd_replay(args) -> None:
     data = app.replay(args.thread)
+    if not data["snapshots"] and not data["audit"] and not data["approvals"]:
+        print(f"线程不存在或没有记录：{args.thread}")
+        return
     _hr(f"轨迹回放 {args.thread}")
     for s in data["snapshots"]:
         print(f"step {s['step']:>2}  {s['last_actor']:<22} → {'/'.join(s['next']) or 'END'}"
@@ -262,7 +265,7 @@ def cmd_cost(args) -> None:
     data = app.cost(args.thread)
     threads = data["threads"]
     if not threads:
-        print("还没有任何运行记录。")
+        print(f"没有找到线程 {args.thread} 的运行记录。" if args.thread else "还没有任何运行记录。")
         return
     rows = []
     for t, s in threads.items():

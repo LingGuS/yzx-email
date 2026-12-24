@@ -57,7 +57,8 @@ def _final_text(receipt: dict) -> str:
     status = receipt.get("status")
     layer = LAYER_NAMES.get(receipt.get("layer"), receipt.get("layer"))
     if status == "sent":
-        how = "真实 SMTP" if receipt.get("transport") == "smtp" else "落盘未外发（sink）"
+        transport = receipt.get("transport")
+        how = {"smtp": "真实 SMTP", "sink": "落盘未外发（sink）"}.get(transport, "服务端已确认")
         if receipt.get("recovered"):
             return f"已发送。账本停在 pending，服务端核对确认这封信已经发出，没有重发（{how}）。"
         return f"已发送（{how}）。Message-ID {receipt.get('message_id', '')}"
