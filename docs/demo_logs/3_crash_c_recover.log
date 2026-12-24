@@ -1,0 +1,8 @@
+[审计] dedup tool=send_email key=167061d604581b924b4e1500f88ccf62867a541ef2e06138df87b353145da933 recovered=True side_effect=write
+
+[恢复] 本次进程新增：LLM 调用 0 次，工具调用 1 次（其中缓存命中 1 次），token 0
+
+──────── 结束：sent ────────────────────────────────────────
+message_id：<167061d604581b924b4e1500@email-agent.local>
+transport：unknown
+轨迹回放：python main.py replay demo-crash2

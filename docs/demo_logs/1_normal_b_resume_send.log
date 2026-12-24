@@ -1,0 +1,14 @@
+[审计] approval_decided gate=draft_review decision=send
+
+[恢复] 本次进程新增：LLM 调用 0 次，工具调用 0 次（其中缓存命中 0 次），token 0
+
+──────── 已暂停：等待人工处理（闸门 send） ────────────────────────────────────────
+
+──────── 待审批：发送邮件（结构化参数） ────────────────────────────────────────
+{
+  "to": "3690*****@qq.com",
+  "subject": "跟进：发送接口幂等保护补齐与测试（12 月 22 日截止）",
+  "attachments": [],
+  "body_chars": 160
+}
+继续：python main.py resume demo-normal --send | --approve | --revise "意见" | --reject "意见" | --abort

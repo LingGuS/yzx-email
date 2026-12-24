@@ -1,0 +1,11 @@
+[审计] approval_decided gate=send key=f13afadbacdf4e19494e8538e61e080d839cf3c7e44880f04ed039d90fc04e19 decision=approve
+[审计] tool_call tool=send_email key=f13afadbacdf4e19494e8538e61e080d839cf3c7e44880f04ed039d90fc04e19 status=ok attempt=1 latency_ms=2023 side_effect=write
+
+[恢复] 本次进程新增：LLM 调用 0 次，工具调用 1 次（其中缓存命中 0 次），token 0
+
+──────── 结束：sent ────────────────────────────────────────
+message_id：<f13afadbacdf4e19494e8538@email-agent.local>
+transport：smtp
+sent_at：2026-12-19T11:04:34.801929+00:00
+ref：smtp
+轨迹回放：python main.py replay demo-reject

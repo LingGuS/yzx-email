@@ -1,0 +1,28 @@
+线程：demo-normal
+[审计] tool_call tool=read_local_file key=abe20290df4563e01d7b378cc48b68353d83e7b768d94e7d754a4ba8aea1df1e status=ok attempt=1 latency_ms=170 side_effect=read
+[审计] tool_call tool=list_inbox key=d9644a2b8f84ada34a6bd47af893f9628fe6e5aea5f456d2d8fbf6d62927f458 status=ok attempt=1 latency_ms=847 side_effect=read
+[审计] tool_call tool=save_draft key=383d7e0c95dc21b9b9f052db47e8c62b9ca89f9e2dc72294446a0389d198b085 status=ok attempt=1 latency_ms=5 side_effect=write
+[审计] review passed=True
+
+──────── 已暂停：等待人工处理（闸门 draft_review） ────────────────────────────────────────
+
+──────── 草稿 v1 ────────────────────────────────────────
+收件人：3690*****@qq.com
+主题：跟进：发送接口幂等保护补齐与测试（12 月 22 日截止）
+附件：无
+草稿文件：E:\2026BigModelHW\email-agent\temp\draft_demo-normal_v1.md
+────────────────────────────────────────────────
+小周：
+
+你好。根据 12 月 18 日评审会的决议，以下两项工作已列入后续安排：
+
+1. 发送接口幂等保护需在 12 月 22 日前补齐并补充测试，由你负责；
+2. 12 月 26 日灰度上线，由张经理负责。
+
+请按上述时间节点推进，如遇困难或需要协调资源，请及时告知。
+
+请确认当前进展与预计完成时间。
+
+此致
+敬礼
+继续：python main.py resume demo-normal --send | --approve | --revise "意见" | --reject "意见" | --abort

@@ -1,0 +1,77 @@
+
+──────── 轨迹回放 demo-reject ────────────────────────────────────────
+step -1  input                  → __start__
+step  0  __start__              → intake
+step  1  intake                 → summarize
+step  2  summarize              → write
+step  3  write                  → review
+step  4  review                 → draft_gate   [闸门 draft_review]
+step  5  draft_gate             → send   [闸门 send]
+step  6  send                   → write
+step  7  write                  → review
+step  8  review                 → draft_gate   [闸门 draft_review]
+step  9  draft_gate             → send   [闸门 send]
+step 10  send                   → END
+
+──────── 人工审批记录 ────────────────────────────────────────
+19:04:20  draft_review   send     
+19:04:23  send           reject   语气太生硬。请加一句感谢他一直以来的支持，并说明如果时间冲突可以线上参加
+19:04:29  draft_review   send     
+19:04:32  send           approve  
+
+──────── 审计事件 ────────────────────────────────────────
+  tool_call tool=save_draft key=13ba08c935562e430806af866bdadbbf3fd5ae6fcc293c07cb4b76bced1c71e9 status=ok attempt=1 latency_ms=6 side_effect=write
+  review passed=True
+  checkpoint_saved step=-1 next=['__start__'] last_actor=input
+  checkpoint_saved step=0 next=['intake'] last_actor=__start__
+  checkpoint_saved step=1 next=['summarize'] last_actor=intake
+  checkpoint_saved step=2 next=['write'] last_actor=summarize
+  checkpoint_saved step=3 next=['review'] last_actor=write
+  checkpoint_saved step=4 next=['draft_gate'] last_actor=review
+  checkpoint_saved step=5 next=['send'] last_actor=draft_gate
+  tool_call tool=save_draft key=fc14346adf2fd0fb31a430c674d8eb4b35d6ef3e597dc94258e818521755c724 status=ok attempt=1 latency_ms=5 side_effect=write
+  review passed=True
+  checkpoint_saved step=6 next=['write'] last_actor=send
+  checkpoint_saved step=7 next=['review'] last_actor=write
+  checkpoint_saved step=8 next=['draft_gate'] last_actor=review
+  checkpoint_saved step=9 next=['send'] last_actor=draft_gate
+  tool_call tool=send_email key=f13afadbacdf4e19494e8538e61e080d839cf3c7e44880f04ed039d90fc04e19 status=ok attempt=1 latency_ms=2023 side_effect=write
+  checkpoint_saved step=10 last_actor=send
+
+──────── 成本 ────────────────────────────────────────
+{
+  "llm_calls": 3,
+  "prompt_tokens": 2649,
+  "completion_tokens": 877,
+  "total_tokens": 3526,
+  "tool_calls": {
+    "save_draft": 2,
+    "send_email": 1
+  },
+  "tool_call_total": 3,
+  "tool_cached": 0,
+  "events": [
+    "start",
+    "gate",
+    "paused",
+    "resume",
+    "gate",
+    "paused",
+    "resume",
+    "gate",
+    "paused",
+    "resume",
+    "gate",
+    "paused",
+    "resume",
+    "end"
+  ],
+  "first_ts": 1797678252.478,
+  "last_ts": 1797678274.82,
+  "duration_ms": 22342,
+  "active_ms": 9323,
+  "llm_calls_by_node": {
+    "summarize": 1,
+    "write": 2
+  }
+}

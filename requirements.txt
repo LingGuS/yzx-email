@@ -1,0 +1,32 @@
+# 邮件助手 Agent 依赖清单
+# 运行环境：Python 3.13（复用 E:\netease-ai-companion\venv；安装：pip install -r requirements.txt）
+# langgraph 等已在共享 venv 中，这里列出的是本项目直接依赖的版本。
+
+# ---- 编排（图机制）----
+langgraph==1.2.6
+langgraph-checkpoint==4.1.1
+# 钉住 3.1.0：更高的 3.1.x 会把共享环境里的 langgraph-checkpoint 升到 4.4.1
+langgraph-checkpoint-sqlite==3.1.0
+
+# ---- 模型接入（OpenAI 兼容接口，DeepSeek）----
+openai==2.44.0
+httpx==0.28.1
+
+# ---- 配置 ----
+pydantic==2.14.3
+pydantic-settings==2.15.0
+python-dotenv==1.2.2
+
+# ---- 工具：文件解析与参数校验 ----
+python-docx==1.2.0
+openpyxl==3.1.5
+pypdf==7.0.0
+jsonschema==4.26.0
+
+# ---- 网页端 ----
+fastapi==0.138.1
+uvicorn==0.49.0
+python-multipart==0.0.33
+
+# ---- 测试 ----
+pytest==9.1.1

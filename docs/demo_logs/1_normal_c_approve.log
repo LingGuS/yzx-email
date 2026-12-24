@@ -1,0 +1,11 @@
+[审计] approval_decided gate=send key=78d871bb3e5b8bfb2df4ad79b5b8e843f5ec0fb623fd1ec2aaf57075776dd8c8 decision=approve
+[审计] tool_call tool=send_email key=78d871bb3e5b8bfb2df4ad79b5b8e843f5ec0fb623fd1ec2aaf57075776dd8c8 status=ok attempt=1 latency_ms=2244 side_effect=write
+
+[恢复] 本次进程新增：LLM 调用 0 次，工具调用 1 次（其中缓存命中 0 次），token 0
+
+──────── 结束：sent ────────────────────────────────────────
+message_id：<78d871bb3e5b8bfb2df4ad79@email-agent.local>
+transport：smtp
+sent_at：2026-12-19T10:57:44.351709+00:00
+ref：smtp
+轨迹回放：python main.py replay demo-normal

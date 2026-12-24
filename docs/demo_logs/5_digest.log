@@ -1,0 +1,35 @@
+线程：demo-digest2
+[审计] tool_call tool=list_inbox key=955fb07fa33f9fc9afa57fcd2dc2ef3f2aad53d8dae8e1aca022de088eea7271 status=ok attempt=1 latency_ms=1195 side_effect=read
+[审计] tool_call tool=read_email key=e4f379e7a6d1a98e163b1842a0ee1d104236579179bede52368369c79c0e1199 status=ok attempt=1 latency_ms=579 side_effect=read
+[审计] tool_call tool=read_email key=5bae1efafa6324a90b7cc331a6a4901c3ef870c1212bcd348fc8c6f807fdcfde status=ok attempt=1 latency_ms=543 side_effect=read
+[审计] tool_call tool=read_email key=a3d37bf7db32b22866e6e8c2c6bf571d600fbc9660239a2f19e3e7f8242ef086 status=ok attempt=1 latency_ms=702 side_effect=read
+[审计] tool_call tool=read_email key=7f9d55ba86ac7ade81dec3ce5d711bc7568e0bfd63b3b9d1e89591095dc97304 status=ok attempt=1 latency_ms=581 side_effect=read
+[审计] tool_call tool=read_email key=823e06f8a2bec3d38b2fd3c982ca829c2ab0b50db8239d63e950ca530c070868 status=ok attempt=1 latency_ms=794 side_effect=read
+[审计] dedup tool=list_inbox key=955fb07fa33f9fc9afa57fcd2dc2ef3f2aad53d8dae8e1aca022de088eea7271 side_effect=read
+
+──────── 结束：digest_done ────────────────────────────────────────
+output：E:\2026BigModelHW\email-agent\temp\digest_demo-digest2.md
+轨迹回放：python main.py replay demo-digest2
+────────────────────────────────────────────────
+# 收件箱总结
+
+最近 1 天（12 月 19 日）收件箱共 5 封邮件，均未读：其中 4 封来自同一发件人，且都是工作事项：项目汇报改期、周报延迟提交说明（两封内容重复）、以及要求 12 月 22 日前补齐发送接口幂等保护与测试的跟进；另有 1 封 QQ 邮箱 APP 推广邮件可忽略。需你响应的是接口幂等保护的进展确认，以及汇报时间地点变更后的出席确认。
+
+- [日程] 项目汇报时间地点变更：周五下午 3 点，理科楼 A305 — 3690*****@qq.com（2026-12-19T19:04:32+08:00）
+  - 要点：项目汇报时间地点变更：时间改为周五下午 3 点，地点改为理科楼 A305；如有冲突可线上参加，但需及时告知。
+  - 建议：确认日程并在冲突时及时回复，或线上参加
+- [需要回复] 跟进：发送接口幂等保护补齐与测试（12 月 22 日截止） — 3690*****@qq.com（2026-12-19T18:57:42+08:00）
+  - 要点：按 12 月 18 日评审会决议，你需在 12 月 22 日前补齐发送接口幂等保护并补充测试，张经理负责 12 月 26 日灰度上线。
+  - 建议：尽快回复当前进展与预计完成时间，今天内回复
+- [通知] 周报提交时间调整说明 — 3690*****@qq.com（2026-12-19T19:03:15+08:00）
+  - 要点：本周周报因系统升级延迟，改为下周一提交。
+  - 建议：知悉，下周一提交周报
+- [通知] 关于本周周报延迟提交的说明（改至下周一提交） — 3690*****@qq.com（2026-12-19T18:58:48+08:00）
+  - 要点：与 uid 为 8 的邮件内容重复：本周周报因系统升级数据无法导出，改至下周一提交。
+  - 建议：无需处理，与 uid 为 8 的邮件重复
+- [推广] 更安全、更高效、更强大，尽在QQ邮箱APP — QQ邮箱团队 <10000@qq.com>（2026-12-19T18:22:50+08:00）
+  - 要点：QQ 邮箱 APP 的功能推广（多账号登录、文件中转站、多窗口编辑等）。
+  - 建议：可忽略或直接归档
+
+合计 5 封，其中需要回复 2 封
+

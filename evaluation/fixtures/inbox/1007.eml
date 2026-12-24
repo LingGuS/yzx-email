@@ -1,0 +1,30 @@
+From: =?utf-8?b?6ZmI5ZCM5LqL?= <chen.colleague@example.com>
+To: me@example.com
+Subject: =?utf-8?b?5Lya6K6u57qq6KaB77ya5pm66IO95L2T6aG555uu6K+E5a6h?=
+Date: Fri, 18 Dec 2026 15:00:00 +0800
+Message-ID: <1007@fixture.local>
+MIME-Version: 1.0
+Content-Type: multipart/mixed; boundary="===============3161336045512457578=="
+
+--===============3161336045512457578==
+Content-Type: text/plain; charset="utf-8"
+Content-Transfer-Encoding: 8bit
+
+大家好：
+
+附件是今天评审会的纪要，请查收。
+重点：发送接口的幂等问题要在 12 月 22 日前补齐。
+
+陈同事
+
+--===============3161336045512457578==
+Content-Type: text/plain
+Content-Transfer-Encoding: base64
+Content-Disposition: attachment;
+ filename*=utf-8''%E8%AF%84%E5%AE%A1%E7%BA%AA%E8%A6%81.txt
+MIME-Version: 1.0
+
+6K+E5a6h57qq6KaB77yI57qv5paH5pys6ZmE5Lu277yJCjEuIOeBsOW6puS4iue6v+aXtumXtO+8
+mjEyIOaciCAyNiDml6UKMi4g5a6h6K6h5pel5b+X5L+d55WZIDkwIOWkqQo=
+
+--===============3161336045512457578==--

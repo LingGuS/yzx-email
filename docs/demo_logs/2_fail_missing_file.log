@@ -1,0 +1,8 @@
+线程：demo-fail
+[审计] refused layer=param detail=['文件不存在：uploads/没有这个文件.xlsx']
+[审计] refuse_node reason=文件不存在：uploads/没有这个文件.xlsx
+
+──────── 结束：refused ────────────────────────────────────────
+reason：文件不存在：uploads/没有这个文件.xlsx
+layer：param
+轨迹回放：python main.py replay demo-fail

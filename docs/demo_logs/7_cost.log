@@ -1,0 +1,11 @@
+线程                                   LLM调用    token     工具调用     耗时(s)
+demo-normal                              4     6543        4      10.6
+demo-fail                                0        0        0       0.0
+demo-crash                               5     7793        4      13.0
+demo-crash2                              3     3197        3       7.2
+demo-reject                              3     3526        3       9.3
+demo-digest                              5     8267        3      15.4
+demo-digest2                             2     5049        7      10.0
+w-20261219-193214-52fd8b                10    21828        6      31.6
+w-20261219-193610-efdead                 3     5336        3       9.8
+平均                                     3.9     6838      3.7      11.9

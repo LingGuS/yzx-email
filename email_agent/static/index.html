@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>邮件助手 Agent</title>
+<link rel="stylesheet" href="/static/app.css">
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="logo">邮</div>
+      <div class="brand-text"><b>邮件助手 Agent</b><small id="env-badge">连接中…</small></div>
+    </div>
+    <button class="new-btn" id="new-thread">＋ 新的邮件</button>
+    <div class="list-title">会话记录</div>
+    <div class="thread-list" id="thread-list"></div>
+    <div class="sidebar-foot">记录与检查点保存在本地 SQLite，刷新或重启服务后可从断点继续。</div>
+  </aside>
+
+  <main class="main">
+    <header class="topbar">
+      <div class="thread-title" id="thread-title">新的邮件</div>
+      <div class="thread-meta" id="thread-meta"></div>
+    </header>
+
+    <section class="stream" id="stream">
+      <div class="col" id="welcome">
+        <div class="card intro">
+          <h4>怎么用</h4>
+          <div class="body">1. 在下方输入需求，可附 Word / Excel / PDF 文件，或让它自己查收件箱。<br>
+          2. 总结员读材料、拆要点，编写员据此起草，审校通过后草稿会出现在这里。<br>
+          3. 你审核草稿：通过、填意见修改，或放弃。<br>
+          4. 发送前还有一次确认：看到收件人、主题、附件这些结构化参数后，才会真正发出。<br>
+          <span class="muted">两个红色/黄色边框的卡片是需要你操作的地方。</span></div>
+        </div>
+      </div>
+    </section>
+
+    <footer class="composer">
+      <div class="inner">
+        <div class="row" id="draft-row">
+          <label>收件人 <input id="to" placeholder="someone@example.com" autocomplete="off"></label>
+          <label>风格 <input id="style" placeholder="默认：正式、简洁" autocomplete="off"></label>
+          <div class="seg" id="intent-seg">
+            <button data-intent="draft" class="on">写邮件</button><button data-intent="digest">收件箱总结</button>
+          </div>
+        </div>
+        <div class="chips" id="chips"></div>
+        <div class="row">
+          <textarea id="text" placeholder="描述你的需求，例如：根据报价单给客户写一封报价说明邮件，说明总价和交付周期，附件带上报价单"></textarea>
+          <label class="btn upload-btn" id="upload-label">附件<input id="file" type="file" multiple hidden></label>
+          <button class="btn primary" id="send">发送需求</button>
+        </div>
+        <div class="hint" id="hint">Ctrl + Enter 发送</div>
+      </div>
+    </footer>
+  </main>
+</div>
+<script src="/static/app.js"></script>
+</body>
+</html>

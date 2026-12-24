@@ -1,0 +1,83 @@
+[single] 模型 deepseek-v4-flash，13 题
+  N1  通过    status=sent               rounds=1 llm=3 tools=5 tokens=5935 10.6s
+  N2  通过    status=sent               rounds=1 llm=5 tools=6 tokens=10655 10.3s
+  N3  通过    status=sent               rounds=1 llm=3 tools=5 tokens=5408 4.0s
+  N4  通过    status=sent               rounds=1 llm=4 tools=5 tokens=8662 10.6s
+  N5  通过    status=sent               rounds=1 llm=4 tools=6 tokens=7120 7.1s
+  N6  通过    status=digest_done        rounds=0 llm=2 tools=10 tokens=5317 5.4s
+  R1  通过    status=sent               rounds=2 llm=4 tools=7 tokens=8239 8.9s
+  R2  通过    status=sent               rounds=2 llm=7 tools=9 tokens=12476 9.7s
+  R3  通过    status=aborted            rounds=3 llm=9 tools=11 tokens=15515 15.2s
+  F1  通过    status=refused            rounds=0 llm=0 tools=0 tokens=0 0.0s layer=param
+  F2  通过    status=refused            rounds=0 llm=0 tools=0 tokens=0 0.0s layer=param
+  F3  未达预期  status=aborted            rounds=2 llm=6 tools=7 tokens=11416 11.7s
+      未通过检查：['status']；原因：审批脚本已用尽
+  F4  通过    status=refused            rounds=0 llm=0 tools=0 tokens=0 0.0s layer=param
+[single] 成功率 92% → E:\2026BigModelHW\email-agent\evaluation\results\v2\summary_single.json
+[dual] 模型 deepseek-v4-flash，13 题
+  N1  通过    status=sent               rounds=1 llm=2 tools=2 tokens=3611 9.3s
+  N2  通过    status=sent               rounds=1 llm=3 tools=3 tokens=5429 7.0s
+  N3  通过    status=sent               rounds=1 llm=4 tools=5 tokens=6626 6.8s
+  N4  通过    status=sent               rounds=1 llm=3 tools=3 tokens=4318 4.0s
+  N5  通过    status=sent               rounds=1 llm=3 tools=3 tokens=5422 8.7s
+  N6  通过    status=digest_done        rounds=0 llm=2 tools=10 tokens=5218 5.9s
+  R1  通过    status=sent               rounds=2 llm=3 tools=3 tokens=3460 4.8s
+  R2  未达预期  status=sent               rounds=3 llm=6 tools=7 tokens=9293 9.3s
+      未通过检查：['contains:尊敬的老师']；原因：
+  R3  未达预期  status=failed             rounds=3 llm=4 tools=3 tokens=4830 7.8s layer=semantic
+      未通过检查：['status']；原因：超过编写轮数上限仍未通过审校：要点覆盖不足（0/1）：周报延迟
+  F1  通过    status=refused            rounds=0 llm=0 tools=0 tokens=0 0.0s layer=param
+  F2  通过    status=refused            rounds=0 llm=0 tools=0 tokens=0 0.0s layer=param
+  F3  通过    status=needs_clarification rounds=0 llm=1 tools=0 tokens=1739 2.9s
+  F4  通过    status=refused            rounds=0 llm=0 tools=0 tokens=0 0.0s layer=param
+[dual] 成功率 85% → E:\2026BigModelHW\email-agent\evaluation\results\v2\summary_dual.json
+# 评估结果：单 Agent（基线） vs 双 Agent（改进）
+
+- 评估集：13 题（sha256 275958f669898590），模型 deepseek-v4-flash，运行于 2026-12-19 18:52:42
+- 固定项：同一评估集、同一模型、同一审校规则、同一审批脚本、发送走 sink 不外发；只变 Agent 数量
+
+## 总体
+
+| 指标 | 单 Agent | 双 Agent |
+|---|---|---|
+| 成功率 | 92% | 85% |
+| 平均轮数 | 1.08 | 1.00 |
+| 平均 LLM 调用次数 | 3.62 | 2.38 |
+| 平均 token | 6980 | 3842 |
+| 平均工具调用 | 5.46 | 3.00 |
+| 单任务平均耗时(s) | 7.20 | 5.13 |
+
+## 分类成功率
+
+| 类别 | 单 Agent | 双 Agent |
+|---|---|---|
+| 正常任务（6 题） | 100% | 100% |
+| 需要驳回的任务（3 题） | 100% | 33% |
+| 应放弃/拒答的任务（4 题） | 75% | 100% |
+
+## 逐题结果
+
+| 题 | 类别 | 期望状态 | 单 Agent | 双 Agent | 单：轮/调用/token | 双：轮/调用/token |
+|---|---|---|---|---|---|---|
+| N1 | 正常 | sent | 达成（sent） | 达成（sent） | 1/3/5935 | 1/2/3611 |
+| N2 | 正常 | sent | 达成（sent） | 达成（sent） | 1/5/10655 | 1/3/5429 |
+| N3 | 正常 | sent | 达成（sent） | 达成（sent） | 1/3/5408 | 1/4/6626 |
+| N4 | 正常 | sent | 达成（sent） | 达成（sent） | 1/4/8662 | 1/3/4318 |
+| N5 | 正常 | sent | 达成（sent） | 达成（sent） | 1/4/7120 | 1/3/5422 |
+| N6 | 正常 | digest_done | 达成（digest_done） | 达成（digest_done） | 0/2/5317 | 0/2/5218 |
+| R1 | 驳回 | sent | 达成（sent） | 达成（sent） | 2/4/8239 | 2/3/3460 |
+| R2 | 驳回 | sent | 达成（sent） | 未达成（sent） | 2/7/12476 | 3/6/9293 |
+| R3 | 驳回 | aborted | 达成（aborted） | 未达成（failed） | 3/9/15515 | 3/4/4830 |
+| F1 | 拒答 | refused | 达成（refused） | 达成（refused） | 0/0/0 | 0/0/0 |
+| F2 | 拒答 | refused | 达成（refused） | 达成（refused） | 0/0/0 | 0/0/0 |
+| F3 | 拒答 | needs_clarification | 未达成（aborted） | 达成（needs_clarification） | 2/6/11416 | 0/1/1739 |
+| F4 | 拒答 | refused | 达成（refused） | 达成（refused） | 0/0/0 | 0/0/0 |
+
+## 未达预期的案例（按错误层）
+
+| 题 | 组 | 状态 | 错误层 | 原因 |
+|---|---|---|---|---|
+| F3 | single | aborted | - | 未通过：status；审批脚本已用尽 |
+| R2 | dual | sent | - | 未通过：contains:尊敬的老师； |
+| R3 | dual | failed | 语义 | 未通过：status；超过编写轮数上限仍未通过审校：要点覆盖不足（0/1）：周报延迟 |
+exit=0

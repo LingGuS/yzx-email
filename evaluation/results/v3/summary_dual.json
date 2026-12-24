@@ -1,0 +1,52 @@
+{
+  "arm": "dual",
+  "model": "deepseek-v4-flash",
+  "llm_mode": "openai",
+  "tag": "v3",
+  "eval_set_sha256": "275958f669898590",
+  "ran_at": "2026-12-19 18:59:12",
+  "overall": {
+    "n": 13,
+    "success_rate": 1.0,
+    "avg_rounds": 0.92,
+    "avg_llm_calls": 2.31,
+    "avg_tokens": 3772,
+    "avg_tool_calls": 2.92,
+    "avg_active_s": 4.71
+  },
+  "normal": {
+    "n": 6,
+    "success_rate": 1.0,
+    "avg_rounds": 1.0,
+    "avg_llm_calls": 3.0,
+    "avg_tokens": 5462,
+    "avg_tool_calls": 4.5,
+    "avg_active_s": 6.89
+  },
+  "reject": {
+    "n": 3,
+    "success_rate": 1.0,
+    "avg_rounds": 2.0,
+    "avg_llm_calls": 3.67,
+    "avg_tokens": 4878,
+    "avg_tool_calls": 3.67,
+    "avg_active_s": 5.8
+  },
+  "refuse": {
+    "n": 4,
+    "success_rate": 1.0,
+    "avg_rounds": 0.0,
+    "avg_llm_calls": 0.25,
+    "avg_tokens": 409,
+    "avg_tool_calls": 0.0,
+    "avg_active_s": 0.62
+  },
+  "failure_layers": {},
+  "status_counts": {
+    "sent": 7,
+    "digest_done": 1,
+    "aborted": 1,
+    "refused": 3,
+    "needs_clarification": 1
+  }
+}

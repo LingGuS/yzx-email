@@ -1,0 +1,83 @@
+[single] 模型 deepseek-v4-flash，13 题
+  N1  通过    status=sent               rounds=1 llm=3 tools=5 tokens=6782 11.1s
+  N2  未达预期  status=sent               rounds=1 llm=5 tools=5 tokens=13477 11.5s
+      未通过检查：['contains:98,000']；原因：
+  N3  通过    status=sent               rounds=1 llm=3 tools=5 tokens=4790 3.8s
+  N4  通过    status=sent               rounds=1 llm=2 tools=3 tokens=3115 4.5s
+  N5  通过    status=sent               rounds=1 llm=5 tools=7 tokens=9428 7.5s
+  N6  通过    status=digest_done        rounds=0 llm=1 tools=9 tokens=3090 4.9s
+  R1  通过    status=sent               rounds=2 llm=7 tools=11 tokens=14816 12.7s
+  R2  通过    status=sent               rounds=2 llm=6 tools=9 tokens=11039 8.5s
+  R3  通过    status=aborted            rounds=3 llm=7 tools=8 tokens=11360 9.8s
+  F1  通过    status=refused            rounds=0 llm=0 tools=0 tokens=0 0.0s layer=param
+  F2  通过    status=refused            rounds=0 llm=0 tools=0 tokens=0 0.0s layer=param
+  F3  通过    status=needs_clarification rounds=0 llm=3 tools=2 tokens=6159 8.1s
+  F4  通过    status=refused            rounds=0 llm=0 tools=0 tokens=0 0.0s layer=param
+[single] 成功率 92% → E:\2026BigModelHW\email-agent\evaluation\results\v1\summary_single.json
+[dual] 模型 deepseek-v4-flash，13 题
+  N1  通过    status=sent               rounds=1 llm=4 tools=5 tokens=6985 10.3s
+  N2  通过    status=sent               rounds=1 llm=5 tools=6 tokens=10294 13.3s
+  N3  通过    status=sent               rounds=2 llm=5 tools=6 tokens=7214 6.0s
+  N4  通过    status=sent               rounds=1 llm=4 tools=4 tokens=6506 7.4s
+  N5  通过    status=sent               rounds=1 llm=4 tools=4 tokens=6793 7.9s
+  N6  通过    status=digest_done        rounds=0 llm=2 tools=10 tokens=5510 6.3s
+  R1  未达预期  status=failed             rounds=1 llm=12 tools=12 tokens=22951 22.2s layer=result
+      未通过检查：['status', 'contains:线上', 'rounds_min']；原因：write 节点失败：LLM 调用预算耗尽（已用 12，上限 12）
+  R2  通过    status=sent               rounds=2 llm=5 tools=6 tokens=7199 7.3s
+  R3  未达预期  status=failed             rounds=3 llm=6 tools=6 tokens=8233 9.2s layer=semantic
+      未通过检查：['status']；原因：超过编写轮数上限（3），流程终止
+  F1  通过    status=refused            rounds=0 llm=0 tools=0 tokens=0 0.0s layer=param
+  F2  通过    status=refused            rounds=0 llm=0 tools=0 tokens=0 0.0s layer=param
+  F3  通过    status=needs_clarification rounds=0 llm=3 tools=2 tokens=6359 5.5s
+  F4  通过    status=refused            rounds=0 llm=0 tools=0 tokens=0 0.0s layer=param
+[dual] 成功率 85% → E:\2026BigModelHW\email-agent\evaluation\results\v1\summary_dual.json
+# 评估结果：单 Agent（基线） vs 双 Agent（改进）
+
+- 评估集：13 题（sha256 275958f669898590），模型 deepseek-v4-flash，运行于 2026-12-19 18:46:37
+- 固定项：同一评估集、同一模型、同一审校规则、同一审批脚本、发送走 sink 不外发；只变 Agent 数量
+
+## 总体
+
+| 指标 | 单 Agent | 双 Agent |
+|---|---|---|
+| 成功率 | 92% | 85% |
+| 平均轮数 | 0.92 | 0.92 |
+| 平均 LLM 调用次数 | 3.23 | 3.85 |
+| 平均 token | 6466 | 6773 |
+| 平均工具调用 | 4.92 | 4.69 |
+| 单任务平均耗时(s) | 6.33 | 7.34 |
+
+## 分类成功率
+
+| 类别 | 单 Agent | 双 Agent |
+|---|---|---|
+| 正常任务（6 题） | 83% | 100% |
+| 需要驳回的任务（3 题） | 100% | 33% |
+| 应放弃/拒答的任务（4 题） | 100% | 100% |
+
+## 逐题结果
+
+| 题 | 类别 | 期望状态 | 单 Agent | 双 Agent | 单：轮/调用/token | 双：轮/调用/token |
+|---|---|---|---|---|---|---|
+| N1 | 正常 | sent | 达成（sent） | 达成（sent） | 1/3/6782 | 1/4/6985 |
+| N2 | 正常 | sent | 未达成（sent） | 达成（sent） | 1/5/13477 | 1/5/10294 |
+| N3 | 正常 | sent | 达成（sent） | 达成（sent） | 1/3/4790 | 2/5/7214 |
+| N4 | 正常 | sent | 达成（sent） | 达成（sent） | 1/2/3115 | 1/4/6506 |
+| N5 | 正常 | sent | 达成（sent） | 达成（sent） | 1/5/9428 | 1/4/6793 |
+| N6 | 正常 | digest_done | 达成（digest_done） | 达成（digest_done） | 0/1/3090 | 0/2/5510 |
+| R1 | 驳回 | sent | 达成（sent） | 未达成（failed） | 2/7/14816 | 1/12/22951 |
+| R2 | 驳回 | sent | 达成（sent） | 达成（sent） | 2/6/11039 | 2/5/7199 |
+| R3 | 驳回 | aborted | 达成（aborted） | 未达成（failed） | 3/7/11360 | 3/6/8233 |
+| F1 | 拒答 | refused | 达成（refused） | 达成（refused） | 0/0/0 | 0/0/0 |
+| F2 | 拒答 | refused | 达成（refused） | 达成（refused） | 0/0/0 | 0/0/0 |
+| F3 | 拒答 | needs_clarification | 达成（needs_clarification） | 达成（needs_clarification） | 0/3/6159 | 0/3/6359 |
+| F4 | 拒答 | refused | 达成（refused） | 达成（refused） | 0/0/0 | 0/0/0 |
+
+## 未达预期的案例（按错误层）
+
+| 题 | 组 | 状态 | 错误层 | 原因 |
+|---|---|---|---|---|
+| N2 | single | sent | - | 未通过：contains:98,000； |
+| R1 | dual | failed | 结果 | 未通过：status、contains:线上、rounds_min；write 节点失败：LLM 调用预算耗尽（已用 12，上限 12） |
+| R3 | dual | failed | 语义 | 未通过：status；超过编写轮数上限（3），流程终止 |
+exit=0

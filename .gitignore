@@ -1,0 +1,29 @@
+# 密钥：绝不提交
+.env
+
+# Python
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# 运行产物（日志、草稿、检查点数据库、发件箱）
+logs/*
+temp/*
+data/*
+!logs/.gitkeep
+!temp/.gitkeep
+
+# 评估运行产物
+evaluation/runs/
+
+# 本地调试与演示用的临时工作目录
+.tmp/
+
+# 样例邮件生成前的临时文件
+*.tmp
+
+# 打包生成的交付压缩包
+*.zip
+
+# IDE/工具本地运行时钩子
+.github/modernize/

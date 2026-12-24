@@ -1,0 +1,36 @@
+---
+config:
+  flowchart:
+    curve: linear
+---
+graph TD;
+	__start__([<p>__start__</p>]):::first
+	intake(intake)
+	refuse(refuse)
+	fetch_inbox(fetch_inbox)
+	single(single)
+	review(review)
+	draft_gate(draft_gate)
+	send(send<hr/><small><em>__interrupt = before</em></small>)
+	__end__([<p>__end__</p>]):::last
+	__start__ --> intake;
+	draft_gate -.-> __end__;
+	draft_gate -.-> send;
+	draft_gate -. &nbsp;write&nbsp; .-> single;
+	fetch_inbox --> single;
+	intake -. &nbsp;digest&nbsp; .-> fetch_inbox;
+	intake -.-> refuse;
+	intake -. &nbsp;draft&nbsp; .-> single;
+	review -.-> __end__;
+	review -.-> draft_gate;
+	review -.-> single;
+	send -.-> __end__;
+	send -. &nbsp;write&nbsp; .-> single;
+	single -.-> __end__;
+	single -.-> review;
+	refuse --> __end__;
+	single -.-> single;
+	classDef default fill:#f2f0ff,line-height:1.2
+	classDef first fill-opacity:0
+	classDef last fill:#bfb6fc
+

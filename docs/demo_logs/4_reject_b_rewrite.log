@@ -1,0 +1,29 @@
+[审计] approval_decided gate=send key=5755af5d9f122cd06d2bdda2ca57064d128810a73990e5f1ff96f65122dc3e1c decision=reject comment=语气太生硬。请加一句感谢他一直以来的支持，并说明如果时间冲突可以线上参加
+[审计] tool_call tool=save_draft key=fc14346adf2fd0fb31a430c674d8eb4b35d6ef3e597dc94258e818521755c724 status=ok attempt=1 latency_ms=5 side_effect=write
+[审计] review passed=True
+
+[恢复] 本次进程新增：LLM 调用 1 次，工具调用 1 次（其中缓存命中 0 次），token 1020
+
+──────── 已暂停：等待人工处理（闸门 draft_review） ────────────────────────────────────────
+
+──────── 草稿 v2 ────────────────────────────────────────
+收件人：3690*****@qq.com
+主题：项目汇报时间地点变更：周五下午 3 点，理科楼 A305
+附件：无
+草稿文件：E:\2026BigModelHW\email-agent\temp\draft_demo-reject_v2.md
+────────────────────────────────────────────────
+陈同事：
+
+您好！本次项目汇报改期，时间调整为周五下午 3 点，地点调整为理科楼 A305，请您留意变更并准时参加。感谢您一直以来的支持。如时间安排有冲突，您可以线上参加，请及时告知，以便协调。
+
+此致
+敬礼
+继续：python main.py resume demo-reject --send | --approve | --revise "意见" | --reject "意见" | --abort
+---
+
+陈同事：
+
+您好！本次项目汇报改期，时间调整为周五下午 3 点，地点调整为理科楼 A305，请您留意变更并准时参加。感谢您一直以来的支持。如时间安排有冲突，您可以线上参加，请及时告知，以便协调。
+
+此致
+敬礼
